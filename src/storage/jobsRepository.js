@@ -1,106 +1,216 @@
-// jobsRepository.js
-// Responsibility: single place for all reads/writes to chrome.storage.local for jobs.
-// Exposes: list(), get(id), upsert(job), update(id, patch), delete(id)
+import {
+  createJobFromExtraction,
+  mergeJobs,
+  generateId,
+  validateNewJob,
+  validateJobUpdate,
+} from "../domain/jobModel.js";
 
-import jobModel from '../domain/jobModel.js';
+const STORAGE_KEY = "jobvault_jobs";
 
-const STORAGE_KEY = 'jobs';
+// Private helpers - readAll, writeAll
 
-// Promise-wrapped chrome.storage.local.get
-function _getRawStorage() {
-  return new Promise((resolve, reject) => {
-    try {
-      chrome.storage.local.get([STORAGE_KEY], (result) => {
-        if (chrome.runtime && chrome.runtime.lastError) {
-          return reject(chrome.runtime.lastError);
-        }
-        resolve(result[STORAGE_KEY] || {});
-      });
-    } catch (err) {
-      reject(err);
-    }
+// Read all jobs from Chrome storage.
+// Always returns an array.
+const readAll = () =>
+  new Promise((resolve, reject) => {
+    chrome.storage.local.get([STORAGE_KEY], (result) => {
+      if (chrome.runtime.lastError) {
+        reject(new Error(chrome.runtime.lastError.message));
+        return;
+      }
+
+      const jobs = result[STORAGE_KEY];
+
+      resolve(Array.isArray(jobs) ? jobs : []);
+    });
   });
-}
 
-// Promise-wrapped chrome.storage.local.set
-function _setRawStorage(obj) {
-  return new Promise((resolve, reject) => {
-    try {
-      chrome.storage.local.set({ [STORAGE_KEY]: obj }, () => {
-        if (chrome.runtime && chrome.runtime.lastError) {
-          return reject(chrome.runtime.lastError);
-        }
-        resolve();
-      });
-    } catch (err) {
-      reject(err);
-    }
+// Write all jobs to Chrome storage.
+const writeAll = (jobs) =>
+  new Promise((resolve, reject) => {
+    chrome.storage.local.set({ [STORAGE_KEY]: jobs }, () => {
+      if (chrome.runtime.lastError) {
+        reject(new Error(chrome.runtime.lastError.message));
+        return;
+      }
+
+      resolve();
+    });
   });
+
+// Public API
+// ------------------------------------------------------------
+
+// Get all saved jobs.
+export async function getAllJobs() {
+  return readAll();
 }
 
-export async function list() {
-  const map = await _getRawStorage();
-  return Object.values(map).sort((a, b) => (b.savedAt || b.updatedAt).localeCompare(a.savedAt || a.updatedAt));
-}
-
-export async function get(id) {
+// Get one job by its ID.
+// Returns the Job if found, otherwise null.
+export async function getJobById(id) {
   if (!id) return null;
-  const map = await _getRawStorage();
-  return map[id] || null;
+
+  const jobs = await readAll();
+
+  return jobs.find((job) => job.id === id) ?? null;
 }
 
-// Upsert: merge incoming job with existing (if any) using domain merge logic
-export async function upsert(incomingJob) {
-  if (!incomingJob || !incomingJob.id) {
-    throw new Error('Job with valid id is required for upsert');
+// Save a job.
+//
+// If the job already exists:
+//   → merge new information into existing job
+//
+// If it doesn't exist:
+//   → create a new Job
+//
+// Returns:
+// {
+//   job,
+//   wasDuplicate
+// }
+export async function saveJob(rawData) {
+  if (!rawData || !rawData.url) {
+    throw new Error("Job URL is required");
   }
 
-  const map = await _getRawStorage();
-  const existing = map[incomingJob.id];
-  const merged = existing ? jobModel.mergeJobs(existing, incomingJob) : jobModel.createJobFromExtraction(incomingJob);
-  map[merged.id] = merged;
-  await _setRawStorage(map);
-  return merged;
+  const jobs = await readAll();
+
+  // Generate deterministic ID from normalized URL.
+  const incomingId = generateId(rawData.url);
+
+  // Check whether this job already exists.
+  const existingIndex = jobs.findIndex((job) => job.id === incomingId);
+
+  // ----------------------------------------------------------
+  // Existing job → merge
+  // ----------------------------------------------------------
+
+  if (existingIndex !== -1) {
+    const merged = mergeJobs(jobs[existingIndex], rawData);
+
+    // Validate before saving.
+    if (!validateNewJob(merged)) {
+      throw new Error("Merged job is invalid");
+    }
+
+    jobs[existingIndex] = merged;
+
+    await writeAll(jobs);
+
+    return {
+      job: merged,
+      wasDuplicate: true,
+    };
+  }
+
+  // ----------------------------------------------------------
+  // New job → create
+  // ----------------------------------------------------------
+
+  const newJob = createJobFromExtraction(rawData);
+
+  // Validate before saving.
+  if (!validateNewJob(newJob)) {
+    throw new Error("New job is invalid");
+  }
+
+  jobs.push(newJob);
+
+  await writeAll(jobs);
+
+  return {
+    job: newJob,
+    wasDuplicate: false,
+  };
 }
 
-// Update a job by applying a shallow patch (notes, status, tags, etc.)
-export async function update(id, patch = {}) {
-  if (!id) throw new Error('id required for update');
-  const map = await _getRawStorage();
-  const existing = map[id];
-  if (!existing) throw new Error('Job not found');
+// Update specific fields on an existing Job.
+//
+// Example:
+// updateJobById(id, {
+//   status: JOB_STATUS.APPLIED,
+//   notes: "Applied through LinkedIn"
+// });
+export async function updateJobById(id, updates = {}) {
+  if (!id) {
+    throw new Error("Job ID is required for update");
+  }
 
-  const now = new Date().toISOString();
-  const updated = {
-    ...existing,
-    ...patch,
-    updatedAt: now,
+  const update = {
+    id,
+    ...updates,
   };
 
-  // Ensure id/url remain consistent
-  updated.id = existing.id;
-  updated.url = existing.url;
+  if (!validateJobUpdate(update)) {
+    throw new Error("Invalid job update");
+  }
 
-  // Validate before saving
-  if (!jobModel.validateJob(updated)) throw new Error('Updated job is invalid');
+  const jobs = await readAll();
 
-  map[id] = updated;
-  await _setRawStorage(map);
-  return updated;
+  const index = jobs.findIndex((job) => job.id === id);
+
+  if (index === -1) {
+    return null;
+  }
+
+  const existingJob = jobs[index];
+
+  const updatedJob = mergeJobs(existingJob, {
+    ...updates,
+    url: existingJob.url,
+  });
+
+  if (!validateNewJob(updatedJob)) {
+    throw new Error("Updated job is invalid");
+  }
+
+  jobs[index] = updatedJob;
+
+  await writeAll(jobs);
+
+  return updatedJob;
 }
 
-export async function remove(id) {
-  if (!id) throw new Error('id required for delete');
-  const map = await _getRawStorage();
-  if (map[id]) delete map[id];
-  await _setRawStorage(map);
+// Delete a Job by ID.
+//
+// Returns:
+// true  → job was deleted
+// false → job wasn't found
+export async function deleteJobById(id) {
+  if (!id) {
+    throw new Error("Job ID is required for deletion");
+  }
+
+  const jobs = await readAll();
+
+  const filteredJobs = jobs.filter((job) => job.id !== id);
+
+  // Nothing was removed.
+  if (filteredJobs.length === jobs.length) {
+    return false;
+  }
+
+  await writeAll(filteredJobs);
+
   return true;
 }
 
+// Delete every saved Job.
+
+// Mainly useful during development/testing.
+export async function clearAllJobs() {
+  await writeAll([]);
+}
+
+// Default export
+// ------------------------------------------------------------
 export default {
-  list,
-  get,
-  upsert,
-  update,
-  remove,
+  getAllJobs,
+  getJobById,
+  saveJob,
+  updateJobById,
+  deleteJobById,
+  clearAllJobs,
 };
