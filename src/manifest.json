@@ -3,28 +3,37 @@
   "name": "JobVault",
   "version": "1.0.0",
   "description": "Save and track job applications",
+
   "permissions": ["storage", "activeTab", "scripting"],
+
   "host_permissions": [
     "*://*.linkedin.com/*",
     "*://*.indeed.com/*",
     "*://*.glassdoor.com/*"
   ],
+
   "action": {
-    "default_popup": "src/popup/index.html",
+    "default_popup": "popup/index.html",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
       "128": "icons/icon128.png"
     }
   },
+
   "background": {
-    "service_worker": "src/background/index.js",
+    "service_worker": "background/index.js",
     "type": "module"
   },
+
   "content_scripts": [
     {
-      "matches": ["*://*.linkedin.com/*", "*://*.indeed.com/*"],
-      "js": ["src/content/index.js"],
+      "matches": [
+        "*://*.linkedin.com/*",
+        "*://*.indeed.com/*",
+        "*://*.glassdoor.com/*"
+      ],
+      "js": ["content/index.js"],
       "run_at": "document_idle"
     }
   ]
