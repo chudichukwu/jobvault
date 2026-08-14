@@ -1,0 +1,214 @@
+/* ─── Base ─────────────────────────────────────────────── */
+
+/* body */
+body {
+  width: 380px;
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: #f4f4f4;
+}
+
+/* typography */
+h1 {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* buttons */
+button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* ─── Header ──────────────────────────────────────────── */
+
+.popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background-color: #fff;
+  border-bottom: 1px solid #eee;
+}
+
+.job-count {
+  font-size: 14px;
+  color: #666;
+}
+
+/* ─── Save Button ─────────────────────────────────────── */
+
+/* #btnSave */
+#btnSave {
+  background-color: #4caf50;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+#btnSave:hover {
+  background-color: #45a049;
+}
+
+/* ─── Filters ──────────────────────────────────────────── */
+
+/* .filters */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px;
+  background-color: #fff;
+  border-bottom: 1px solid #eee;
+}
+
+/* .filter-chip */
+.filter-chip {
+  background-color: transparent;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 6px 12px;
+  /* margin-right: 8px; */
+  cursor: pointer;
+}
+
+.filter-chip.active {
+  background-color: #4caf50;
+  color: white;
+  border: none;
+}
+
+/* ─── Empty State ──────────────────────────────────────── */
+
+/* .empty-state */
+.empty-state {
+  padding: 12px 16px;
+  background-color: #fff;
+  border-bottom: 1px solid #eee;
+}
+
+.empty-state.hidden {
+  display: none;
+}
+
+/* ─── Job List ─────────────────────────────────────────── */
+
+/* .jobs-list */
+.jobs-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* .job-card */
+.job-card {
+  padding: 12px 16px;
+  border-bottom: 1px solid #eee;
+}
+
+.job-card:last-child {
+  border-bottom: none;
+}
+
+/* ─── Job Card ─────────────────────────────────────────── */
+
+/* .job-header */
+.job-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* .job-title */
+.job-title {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+/* .job-company */
+.job-company {
+  font-size: 14px;
+  color: #666;
+}
+
+/* .job-location */
+.job-location {
+  font-size: 12px;
+  color: #999;
+}
+/* .job-footer */
+.job-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+
+/* ─── Job Actions ──────────────────────────────────────── */
+
+/* .btn-delete */
+.btn-delete {
+  background-color: #f44336;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.btn-delete:hover {
+  background-color: #d32f2f;
+}
+
+/* .status-select */
+.status-select {
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+/* .job-link */
+.job-link {
+  color: #4caf50;
+  text-decoration: none;
+}
+
+.job-link:hover {
+  text-decoration: underline;
+}
+
+/* ─── Messages ─────────────────────────────────────────── */
+
+/* .message */
+.message {
+  padding: 12px 16px;
+  background-color: #fff;
+  border-bottom: 1px solid #eee;
+}
+
+.message.loading {
+  color: #999;
+}
+
+.message.success {
+  color: #4caf50;
+}
+
+.message.error {
+  color: #f44336;
+}
+
+.message.info {
+  color: #2196f3;
+}

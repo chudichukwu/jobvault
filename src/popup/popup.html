@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>JobVault</title>
+    <link rel="stylesheet" href="./popup.css" />
+  </head>
+
+  <body>
+    <!-- ─── Header ───────────────────────────────────────────── -->
+
+    <header class="popup-header">
+      <div>
+        <h1>JobVault</h1>
+
+        <p>
+          <span class="job-count">0 jobs</span>
+        </p>
+      </div>
+
+      <button id="btnSave" type="button">Save Job</button>
+    </header>
+
+    <!-- ─── Filters ──────────────────────────────────────────── -->
+
+    <nav id="filters" class="filters" aria-label="Filter jobs">
+      <button type="button" class="filter-chip active" data-filter="all">
+        All
+      </button>
+
+      <button type="button" class="filter-chip" data-filter="saved">
+        Saved
+      </button>
+
+      <button type="button" class="filter-chip" data-filter="applied">
+        Applied
+      </button>
+
+      <button type="button" class="filter-chip" data-filter="interview">
+        Interview
+      </button>
+
+      <button type="button" class="filter-chip" data-filter="offer">
+        Offer
+      </button>
+
+      <button type="button" class="filter-chip" data-filter="rejected">
+        Rejected
+      </button>
+
+      <button type="button" class="filter-chip" data-filter="archived">
+        Archived
+      </button>
+    </nav>
+
+    <!-- ─── Empty State ──────────────────────────────────────── -->
+
+    <section id="emptyState" class="empty-state">
+      <h2>No saved jobs yet</h2>
+
+      <p>Open a job listing and click "Save Job" to add it to your vault.</p>
+    </section>
+
+    <!-- ─── Jobs ─────────────────────────────────────────────── -->
+
+    <main>
+      <ul id="jobsList" class="jobs-list">
+        <!-- Job cards are rendered by popup.js -->
+      </ul>
+    </main>
+
+    <!-- ─── Message / Feedback ───────────────────────────────── -->
+
+    <p id="message" class="message" role="status" aria-live="polite"></p>
+
+    <!-- ─── JavaScript ───────────────────────────────────────── -->
+
+    <script type="module" src="./popup.js"></script>
+  </body>
+</html>
