@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JobVault tracker</title>
+    <link rel="stylesheet" href="../lib/ui.css" />
+    <link rel="stylesheet" href="./dashboard.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <h1>JobVault tracker</h1>
+        <p class="muted">Your saved jobs, stored only in this browser.</p>
+      </div>
+      <div class="actions">
+        <button id="addBtn" type="button">Add manually</button>
+        <button id="exportCsv" type="button">Export CSV</button>
+        <button id="exportJson" type="button">Backup JSON</button>
+        <label class="import-label" for="importFile">Import JSON</label>
+        <input id="importFile" type="file" accept="application/json,.json" hidden />
+      </div>
+    </header>
+
+    <section id="stats" class="stats" aria-label="Pipeline counts"></section>
+    <div id="message" class="message" role="status" aria-live="polite"></div>
+
+    <section class="toolbar">
+      <input
+        id="search"
+        type="search"
+        placeholder="Search title, company, location, tags, notes…"
+        aria-label="Search jobs"
+      />
+      <select id="statusFilter" aria-label="Filter by status">
+        <option value="all">All statuses</option>
+      </select>
+      <select id="sort" aria-label="Sort jobs">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+        <option value="deadline">Deadline soonest</option>
+        <option value="title">Title A–Z</option>
+        <option value="company">Company A–Z</option>
+      </select>
+    </section>
+
+    <main>
+      <div id="jobs" class="grid"></div>
+      <p id="empty" class="muted" hidden></p>
+    </main>
+
+    <dialog id="editDialog">
+      <form id="editForm" method="dialog">
+        <h2 id="editHeading">Edit job</h2>
+        <label for="eTitle">Job title</label><input id="eTitle" required />
+        <div class="row">
+          <div><label for="eCompany">Company</label><input id="eCompany" /></div>
+          <div><label for="eLocation">Location</label><input id="eLocation" /></div>
+        </div>
+        <div class="row">
+          <div><label for="eSalary">Salary</label><input id="eSalary" /></div>
+          <div><label for="eDeadline">Deadline</label><input id="eDeadline" type="date" /></div>
+        </div>
+        <label for="eUrl">Job URL</label
+        ><input id="eUrl" type="url" required placeholder="https://…" />
+        <div class="row">
+          <div>
+            <label for="eStatus">Status</label
+            ><select id="eStatus"></select>
+          </div>
+          <div><label for="eTags">Tags (comma separated)</label><input id="eTags" /></div>
+        </div>
+        <label for="eNotes">Notes</label><textarea id="eNotes" rows="3"></textarea>
+        <div class="dialog-actions">
+          <button id="cancelEdit" type="button">Cancel</button>
+          <button class="primary" type="submit">Save changes</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="./dashboard.ts"></script>
+  </body>
+</html>
