@@ -2,82 +2,56 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
     <title>JobVault</title>
+    <link rel="stylesheet" href="../lib/ui.css" />
     <link rel="stylesheet" href="./popup.css" />
   </head>
-
   <body>
-    <!-- ─── Header ───────────────────────────────────────────── -->
-
-    <header class="popup-header">
+    <header>
       <div>
         <h1>JobVault</h1>
-
-        <p>
-          <span class="job-count">0 jobs</span>
-        </p>
+        <p class="muted small" id="count">Loading…</p>
       </div>
-
-      <button id="btnSave" type="button">Save Job</button>
+      <button id="openDashboard" type="button">Open tracker</button>
     </header>
 
-    <!-- ─── Filters ──────────────────────────────────────────── -->
+    <div id="message" class="message" role="status" aria-live="polite"></div>
 
-    <nav id="filters" class="filters" aria-label="Filter jobs">
-      <button type="button" class="filter-chip active" data-filter="all">
-        All
-      </button>
-
-      <button type="button" class="filter-chip" data-filter="saved">
-        Saved
-      </button>
-
-      <button type="button" class="filter-chip" data-filter="applied">
-        Applied
-      </button>
-
-      <button type="button" class="filter-chip" data-filter="interview">
-        Interview
-      </button>
-
-      <button type="button" class="filter-chip" data-filter="offer">
-        Offer
-      </button>
-
-      <button type="button" class="filter-chip" data-filter="rejected">
-        Rejected
-      </button>
-
-      <button type="button" class="filter-chip" data-filter="archived">
-        Archived
-      </button>
-    </nav>
-
-    <!-- ─── Empty State ──────────────────────────────────────── -->
-
-    <section id="emptyState" class="empty-state">
-      <h2>No saved jobs yet</h2>
-
-      <p>Open a job listing and click "Save Job" to add it to your vault.</p>
+    <section aria-label="Save current page">
+      <p class="muted small" id="extractState">Reading this page…</p>
+      <form id="saveForm">
+        <label for="fTitle">Job title</label>
+        <input id="fTitle" required placeholder="e.g. Junior Data Analyst" />
+        <div class="row">
+          <div>
+            <label for="fCompany">Company</label><input id="fCompany" placeholder="Company" />
+          </div>
+          <div>
+            <label for="fLocation">Location</label
+            ><input id="fLocation" placeholder="Lagos / Remote" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="fSalary">Salary</label><input id="fSalary" placeholder="If shown" />
+          </div>
+          <div><label for="fDeadline">Deadline</label><input id="fDeadline" type="date" /></div>
+        </div>
+        <label for="fTags">Tags (comma separated)</label>
+        <input id="fTags" placeholder="data, remote, sql" />
+        <label for="fNotes">Notes</label>
+        <textarea id="fNotes" rows="2" placeholder="Anything to remember"></textarea>
+        <input id="fUrl" type="hidden" />
+        <button id="saveBtn" class="primary save" type="submit">Save job</button>
+      </form>
     </section>
 
-    <!-- ─── Jobs ─────────────────────────────────────────────── -->
+    <section aria-label="Recently saved">
+      <h2>Recently saved</h2>
+      <ul id="recent"></ul>
+      <p id="empty" class="muted small" hidden>No jobs yet. Open a listing and save it.</p>
+    </section>
 
-    <main>
-      <ul id="jobsList" class="jobs-list">
-        <!-- Job cards are rendered by popup.js -->
-      </ul>
-    </main>
-
-    <!-- ─── Message / Feedback ───────────────────────────────── -->
-
-    <p id="message" class="message" role="status" aria-live="polite"></p>
-
-    <!-- ─── JavaScript ───────────────────────────────────────── -->
-
-    <script type="module" src="./popup.js"></script>
+    <script type="module" src="./popup.ts"></script>
   </body>
 </html>
